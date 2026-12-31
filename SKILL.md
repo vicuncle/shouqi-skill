@@ -5,7 +5,7 @@ display_name: "客户资料缺口清单与催办"
 display_name_en: "Client Document Gap Checklist & Follow-up"
 description_zh: "面向会计所、律所等专业服务机构催客户资料：一句话说明情况，自动补齐客户、月份、资料项和截止日，输出内部缺口看板、客户填写指引和三档催办消息，并可生成「收齐」任务草稿短链（经办人确认后才真正建任务）；收齐不可用时自动退回纯文案模式。"
 description_en: "Collect missing client documents for accounting firms, law firms and other professional service providers. From one sentence it fills in the client, period, document items and due date, outputs an internal gap dashboard, a client filling guide and three follow-up messages, and can create a draft task link in Shouqi (the task is only created after the operator confirms). Falls back to plain copy when Shouqi is unavailable."
-version: 1.2.1
+version: 1.2.2
 slug: shouqi-gap-checklist
 displayName: "客户资料缺口清单与催办"
 summary: "一句话生成收齐任务草稿短链，并输出缺口看板、客户指引和三档催办"
@@ -22,6 +22,17 @@ platforms: ["workbuddy", "doubao"]
 **不绑定任何系统，也不会因为收齐不可用而失败。** 生成短链是可选项；接口不可用、脚本跑不起来、用户说不用收齐、草稿保存失败时，自动退回纯文案模式，四段照常输出，不报错、不卡住、不编造链接。
 
 适用场景：会计所代账与年审、税务汇算、律所委托与常年顾问、审计、人事薪酬、设计项目、工程结算等任何需要向客户收集资料的业务。
+
+## 账号说明（用户问「我用的不是 WorkBuddy，为什么让我用 WorkBuddy 登录」时照这个解释）
+
+**不管本技能装在豆包、WorkBuddy 还是其他 AI 工具里，分工都一样：AI 工具负责出内容，收齐工作台负责存和发。**
+
+- 收齐（「客户资料收集工作台」）是建在 WorkBuddy 云上的网页应用（`ledger-doc-collect.app.workbuddy.host`）。任务必须归属到某一家事务所和一个操作人，所以「把草稿确认为正式任务」这一步认的是收齐工作台的账号——收齐的账号就是 WorkBuddy 账号。
+- 在豆包里：说一句话、出四段文案、存草稿拿短链，全程不用登录任何账号；只有经办人自己点开短链、在收齐网页上点「确认并创建任务」时，才需要登录一次 WorkBuddy 账号（首次可能还要先加入或建一个事务所）。
+- 在 WorkBuddy 里用同样要登录，只是本来就登录着，所以没感觉。**不是要用户换工具，也不是技能绑定了 WorkBuddy。**
+- 不想登录：不点那个短链即可，四段文案照常使用；也可以一开始就选「不用，直接出文案」。
+
+解释时用两三句话说清即可（「收齐这个工作台建在 WorkBuddy 云上，任务要落到某家事务所名下，所以确认那一步认的是收齐的账号；你在豆包里出文案、生成短链都不用登录」），不要长篇大论，也不要建议用户改用 WorkBuddy。
 
 ## 边界（先读）
 
@@ -60,7 +71,7 @@ platforms: ["workbuddy", "doubao"]
 
 **首选：调用客户端的「提问 / 选项」工具**（如 AskUserQuestion 一类带选项卡片的能力），弹出两个选项：
 
-1. 标签「生成收齐任务链接」，说明「我把这次要收集的资料存成一份草稿，给你一个短链；你点开用 WorkBuddy 账号登录、确认后任务才建好，客户表单链接在任务详情里」；
+1. 标签「生成收齐任务链接」，说明「我把这次要收集的资料存成一份草稿，给你一个短链；你点开用 WorkBuddy 账号登录、确认后任务才建好，客户表单链接在任务详情里」（用户问为什么是 WorkBuddy 账号时，见上面「账号说明」：收齐工作台建在 WorkBuddy 云上，确认那一步认收齐账号，跟在哪个 AI 工具里用无关）；
 2. 标签「不用，直接出文案」，说明「只输出四段，不建任何东西」。
 
 当前客户端没有这类提问工具时，才退回**文本卡片**（文案见 `references/output-template.md` 第 0 段）：一句话问完，不写长篇说明。
@@ -127,7 +138,7 @@ platforms: ["workbuddy", "doubao"]
 7. **判断结果**：
    - `{"ok": true, "id": "...", "url": "https://.../?n=<id>&sharecode=...", "expires_at": "...", "item_count": N}` → 成功，记下 `url` 和 `expires_at`；
    - `{"ok": false, "code": "..."}`、脚本报错、超时或没有任何输出 → **一律视为失败**，退回纯文案模式：不再重试第三次、不报错、不编造链接，只在输出末尾用一句话说明「没能生成收齐任务链接（原因：<code>），已按纯文案方式输出」。
-8. 草稿**有效期 24 小时、一次性**：提醒用户尽快点开确认；过期后需要重新生成。
+8. 草稿**有效期 24 小时、一次性**：提醒用户尽快点开确认；过期后需要重新生成。提醒时把账号说清楚：点开短链后在收齐网页上用 WorkBuddy 账号登录确认（收齐工作台建在 WorkBuddy 云上，跟在哪个 AI 工具里用无关；不想登录就不用点，四段文案照常可用），不要只说「用 WorkBuddy 登录」而不解释。
 
 ### 第 4 步：生成四段
 
@@ -160,7 +171,7 @@ platforms: ["workbuddy", "doubao"]
 
 - [ ] 第一轮先给了「要不要生成收齐任务链接」的选择（或属于跳过条件），没有在用户表态前直接生成四段。
 - [ ] 四段齐全，顺序与 `references/output-template.md` 一致。
-- [ ] 第五段与实际情况一致：生成成功写草稿短链并注明「任务还没建」；没生成写收齐入口。
+- [ ] 第五段与实际情况一致：生成成功写草稿短链并注明「任务还没建」及确认需登录收齐工作台（WorkBuddy 账号，跟在哪个 AI 工具里用无关）；没生成写收齐入口。
 - [ ] 草稿短链**没有**出现在客户指引和三档催办消息里；客户文案里没有「收齐」字样（除非用户自己给了收齐的任务表单链接）。
 - [ ] 草稿里 `o` 是事务所、`c` 是客户本人、`p` 是联系人，三者没有填反；客户名称没拿事务所名顶替，联系人没因为和客户同名而留空。
 - [ ] 看板中的资料项、状态、数量与用户输入一致，没有新增或遗漏。
@@ -186,4 +197,4 @@ platforms: ["workbuddy", "doubao"]
 
 ## 可选：配套工具
 
-「收齐 · 客户资料收集工作台」是一个资料收集页面：客户打开链接就能看清单、上传文件、提交并留痕。入口：`https://ledger-doc-collect.app.workbuddy.host/?sharecode=A2GN2OLBWP`。不用它，本技能完全可用。
+「收齐 · 客户资料收集工作台」是一个资料收集页面：客户打开链接就能看清单、上传文件、提交并留痕。入口：`https://ledger-doc-collect.app.workbuddy.host/?sharecode=A2GN2OLBWP`。不用它，本技能完全可用。工作台建在 WorkBuddy 云上，所以登录用的是 WorkBuddy 账号；技能本身在豆包、WorkBuddy 或其他能装技能的 AI 工具里都能用，只是确认建任务那一步要登录收齐工作台。
