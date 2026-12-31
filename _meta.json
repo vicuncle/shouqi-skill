@@ -1,0 +1,11 @@
+{
+  "name": "shouqi-gap-checklist",
+  "slug": "shouqi-gap-checklist",
+  "version": "1.2.1",
+  "displayName": "客户资料缺口清单与催办",
+  "summary": "一句话生成收齐任务草稿短链，并输出缺口看板、客户指引和三档催办",
+  "license": "MIT",
+  "category": "办公效率",
+  "tags": ["资料收集", "催办", "客户沟通", "会计所", "律所"],
+  "platforms": ["workbuddy", "doubao"]
+}
